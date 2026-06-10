@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  background-color: #fdfbf7;
+  background-image: url('/medical_bg_pattern.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: #1c1917; /* Warm stone charcoal */
+  overflow-x: hidden;
+}
+
+/* Luxury Clean bordered panels & shadows */
+.glass-panel {
+  background: #ffffff;
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+}
+
+.glass-card {
+  background: #ffffff;
+  border: 1px solid #e7e5e4; /* Warm stone-beige border */
+  box-shadow: 0 4px 10px -1px rgba(28, 25, 23, 0.05);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  transform: translateY(-2.5px);
+  border-color: #0f766e; /* Forest Green */
+  box-shadow: 0 12px 20px -8px rgba(15, 118, 110, 0.15);
+}
+
+/* Custom Webkit Scrollbars matching forest green */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fdfbf7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0f766e;
+}
+
+/* Custom animations */
+.animate-delay-100 {
+  animation-delay: 100ms;
+}
+.animate-delay-200 {
+  animation-delay: 200ms;
+}
+.animate-delay-300 {
+  animation-delay: 300ms;
+}
+
+/* Custom Healthcare Micro-Animations */
+@keyframes heartbeat {
+  0%, 100%, 20% { transform: scale(1); }
+  10%, 30% { transform: scale(1.12); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes scanLine {
+  0% { top: 0%; opacity: 0.1; }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.9; }
+  100% { top: 100%; opacity: 0.1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+  50% { transform: scale(1.15) translate(25px, -25px); opacity: 0.95; }
+}
+
+.animate-heartbeat {
+  animation: heartbeat 2s infinite ease-in-out;
+}
+
+.animate-float {
+  animation: float 5s infinite ease-in-out;
+}
+
+.animate-scan-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(to right, transparent, #0f766e, #b45309, #0f766e, transparent);
+  box-shadow: 0 0 10px 2px rgba(15, 118, 110, 0.4);
+  animation: scanLine 2s infinite linear;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 15s infinite ease-in-out;
+}
