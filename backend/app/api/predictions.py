@@ -79,6 +79,15 @@ def get_prediction_detail(
         
     return pred
 
+_ocr_engine = None
+
+def get_ocr_engine():
+    global _ocr_engine
+    if _ocr_engine is None:
+        from rapidocr_onnxruntime import RapidOCR
+        _ocr_engine = RapidOCR()
+    return _ocr_engine
+
 @router.post("/scan-report")
 async def scan_medical_report(
     file: UploadFile = File(...),
@@ -102,8 +111,7 @@ async def scan_medical_report(
         try:
             import io
             from PIL import Image
-            from rapidocr_onnxruntime import RapidOCR
-            ocr_engine = RapidOCR()
+            ocr_engine = get_ocr_engine()
             img = Image.open(io.BytesIO(contents)).convert("RGB")
             result, _ = ocr_engine(img)
             if result:
