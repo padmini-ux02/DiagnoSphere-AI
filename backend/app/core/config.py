@@ -12,7 +12,9 @@ class Settings(BaseSettings):
     
     # Database
     # Use environment DATABASE_URL or fallback to local SQLite for instant demo
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./diagnosphere.db")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./diagnosphere.db").replace(
+        "postgres://", "postgresql://", 1
+    )
     
     # CORS Origins
     BACKEND_CORS_ORIGINS: List[str] = [
