@@ -215,8 +215,14 @@ export default function PredictPage() {
     setResult(null);
     
     try {
+      let uploadFile: File = file;
+      if (file.type.startsWith('image/')) {
+        const Tesseract = (await import('tesseract.js')).default;
+        const { data: { text } } = await Tesseract.recognize(file, 'eng');
+        uploadFile = new File([text || file.name], `${file.name}.txt`, { type: 'text/plain' });
+      }
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', uploadFile);
       const res = await api.scanMedicalReport(formData);
       
       const newVals = { ...formInputs };
