@@ -225,6 +225,12 @@ export default function PredictPage() {
           newVals[k] = res.extracted_values[k];
         }
       });
+      if (selectedDisease.id === 'heart' && 'SystolicBP' in res.extracted_values && 'BloodPressure' in newVals) {
+        newVals['BloodPressure'] = res.extracted_values['SystolicBP'];
+      }
+      if ('HeartRate' in res.extracted_values && 'MaxHR' in newVals) {
+        newVals['MaxHR'] = res.extracted_values['HeartRate'];
+      }
       setFormInputs(newVals);
       setScanSuccess(`OCR complete. Extracted: ${Object.keys(res.extracted_values).join(', ') || 'default clinical baseline'}`);
       
