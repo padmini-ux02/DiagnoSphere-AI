@@ -96,74 +96,49 @@ async def scan_medical_report(
     is_image = any(filename_lower.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"])
     
     extracted_data = {}
+    text = ""
     
     if is_image:
-        # Simulated OCR layout parsing for image formats
-        extracted_data = {
-            "Age": 48.0,
-            "GlucoseLevel": 135.0,
-            "Cholesterol": 215.0,
-            "BloodPressure": 80.0,
-            "SystolicBP": 120.0,
-            "BMI": 27.4,
-            "HeartRate": 72.0,
-            "HbA1c": 6.4
-        }
+        try:
+            import io
+            from PIL import Image
+            from rapidocr_onnxruntime import RapidOCR
+            ocr_engine = RapidOCR()
+            img = Image.open(io.BytesIO(contents)).convert("RGB")
+            result, _ = ocr_engine(img)
+            if result:
+                text = " ".join([line[1] for line in result]).lower()
+        except Exception:
+            text = ""
         
-        # Override fields if they are explicitly mentioned in the image filename (e.g. glucose_140.png)
-        for key in ["age", "glucose", "cholesterol", "bp", "bmi", "pulse", "hr", "hba1c"]:
-            match = re.search(rf"{key}[\s_-]*(\d+(\.\d+)?)", filename_lower)
-            if match:
-                val = float(match.group(1))
-                if key == "age":
-                    extracted_data["Age"] = val
-                elif key == "glucose":
-                    extracted_data["GlucoseLevel"] = val
-                elif key == "cholesterol":
-                    extracted_data["Cholesterol"] = val
-                elif key == "bp":
-                    # Check for systolic/diastolic in bp (e.g., bp_130_85)
-                    bp_match = re.search(r"bp[\s_-]*(\d+)[\s_-]*(\d+)?", filename_lower)
-                    if bp_match:
-                        val1 = float(bp_match.group(1))
-                        val2 = float(bp_match.group(2)) if bp_match.group(2) else None
-                        if val2 is not None:
-                            extracted_data["SystolicBP"] = val1
-                            extracted_data["BloodPressure"] = val2
-                        else:
-                            extracted_data["BloodPressure"] = val1
-                elif key == "bmi":
-                    extracted_data["BMI"] = val
-                elif key in ["pulse", "hr"]:
-                    extracted_data["HeartRate"] = val
-                elif key == "hba1c":
-                    extracted_data["HbA1c"] = val
+        if not text:
+            text = filename_lower
     else:
         text = contents.decode("utf-8", errors="ignore").lower()
         
-        # Simple regex rules mapping patterns to keys
-        patterns = {
-            "Age": [r"age[\s:]+(\d+)"],
-            "GlucoseLevel": [r"glucose[\s:]+(\d+(\.\d+)?)", r"blood sugar[\s:]+(\d+(\.\d+)?)", r"fbs[\s:]+(\d+(\.\d+)?)"],
-            "Cholesterol": [r"cholesterol[\s:]+(\d+(\.\d+)?)", r"ldl[\s:]+(\d+(\.\d+)?)", r"tc[\s:]+(\d+(\.\d+)?)"],
-            "BloodPressure": [r"bp[\s:]+(\d+)\s*/\s*(\d+)", r"blood pressure[\s:]+(\d+)\s*/\s*(\d+)"],
-            "BMI": [r"bmi[\s:]+(\d+(\.\d+)?)", r"body mass index[\s:]+(\d+(\.\d+)?)"],
-            "HeartRate": [r"heart rate[\s:]+(\d+)", r"pulse[\s:]+(\d+)", r"hr[\s:]+(\d+)"],
-            "HbA1c": [r"hba1c[\s:]+(\d+(\.\d+)?)", r"glycated hemoglobin[\s:]+(\d+(\.\d+)?)"]
-        }
-        
-        for field, regex_list in patterns.items():
-            for pattern in regex_list:
-                match = re.search(pattern, text)
-                if match:
-                    if field == "BloodPressure":
-                        systolic = float(match.group(1))
-                        diastolic = float(match.group(2))
-                        extracted_data["BloodPressure"] = diastolic # standard default
-                        extracted_data["SystolicBP"] = systolic
-                    else:
-                        extracted_data[field] = float(match.group(1))
-                    break
+    # Regex rules mapping patterns to keys
+    patterns = {
+        "Age": [r"age[\s:_-]+(\d+)"],
+        "GlucoseLevel": [r"glucose[\s:_-]+(\d+(\.\d+)?)", r"blood sugar[\s:_-]+(\d+(\.\d+)?)", r"fbs[\s:_-]+(\d+(\.\d+)?)"],
+        "Cholesterol": [r"cholesterol[\s:_-]+(\d+(\.\d+)?)", r"ldl[\s:_-]+(\d+(\.\d+)?)", r"tc[\s:_-]+(\d+(\.\d+)?)"],
+        "BloodPressure": [r"bp[\s:_-]+(\d+)\s*/\s*(\d+)", r"blood pressure[\s:_-]+(\d+)\s*/\s*(\d+)"],
+        "BMI": [r"bmi[\s:_-]+(\d+(\.\d+)?)", r"body mass index[\s:_-]+(\d+(\.\d+)?)"],
+        "HeartRate": [r"heart rate[\s:_-]+(\d+)", r"pulse[\s:_-]+(\d+)", r"hr[\s:_-]+(\d+)"],
+        "HbA1c": [r"hba1c[\s:_-]+(\d+(\.\d+)?)", r"glycated hemoglobin[\s:_-]+(\d+(\.\d+)?)"]
+    }
+    
+    for field, regex_list in patterns.items():
+        for pattern in regex_list:
+            match = re.search(pattern, text)
+            if match:
+                if field == "BloodPressure":
+                    systolic = float(match.group(1))
+                    diastolic = float(match.group(2))
+                    extracted_data["BloodPressure"] = diastolic # standard default
+                    extracted_data["SystolicBP"] = systolic
+                else:
+                    extracted_data[field] = float(match.group(1))
+                break
                 
     # Audit scan action
     audit = AuditLog(
