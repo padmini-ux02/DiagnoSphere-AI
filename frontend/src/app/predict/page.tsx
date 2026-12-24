@@ -210,7 +210,9 @@ export default function PredictPage() {
     const file = files[0];
     setScanFile(file);
     setScanning(true);
+    setLoading(true);
     setScanSuccess(null);
+    setResult(null);
     
     try {
       const formData = new FormData();
@@ -224,11 +226,16 @@ export default function PredictPage() {
         }
       });
       setFormInputs(newVals);
-      setScanSuccess(`OCR complete. Extracted: ${Object.keys(res.extracted_values).join(', ')}`);
+      setScanSuccess(`OCR complete. Extracted: ${Object.keys(res.extracted_values).join(', ') || 'default clinical baseline'}`);
+      
+      // Automatically run diagnostic analysis & recommendations after OCR
+      const predRes = await api.predict(selectedDisease.id, newVals);
+      setResult(predRes);
     } catch (err) {
       alert("Failed to parse document text. Please ensure it is a clean text report.");
     } finally {
       setScanning(false);
+      setLoading(false);
     }
   };
 
